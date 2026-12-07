@@ -230,10 +230,12 @@ header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0 44px;
-    height: 68px;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 10px 32px;
+    min-height: 68px;
     border-bottom: 1px solid var(--border-color);
-    background: rgba(6, 11, 15, 0.82);
+    background: rgba(6, 11, 15, 0.85);
     backdrop-filter: blur(20px) saturate(160%);
     -webkit-backdrop-filter: blur(20px) saturate(160%);
     position: sticky;
@@ -2157,34 +2159,39 @@ select option {
 /* Print styles */
 @media print {
     body { background: #fff !important; color: #000 !important; }
-    .glass-bg, header, .upload-card, .slider-control, .tabs-header, .advisor-footer,
-    #chat-drawer, #toast-container, .global-loader, #print-btn, #whatsapp-share-btn,
-    #whatsapp-modal, .mobile-bottom-nav, .divider, .safety-warning,
-    .stats-strip, .steps-banner, .crop-pills-container { display: none !important; }
+    .glass-bg, header, .upload-card, .slider-control, .heatmap-controls-row, .tabs-header, .advisor-footer,
+    #chat-drawer, #toast-container, .global-loader, .export-suite, .scan-history-card,
+    #whatsapp-modal, .mobile-bottom-nav, .divider, .safety-warning, .hero-3d-container,
+    .stats-strip, .steps-banner, .crop-pills-container, .site-footer, #read-voice-btn { display: none !important; }
 
     .dashboard-grid { display: block !important; padding: 0 !important; margin: 0 !important; }
 
     .card {
         background: #fff !important;
         color: #000 !important;
-        border: none !important;
+        border: 1px solid #d1d5db !important;
         box-shadow: none !important;
-        padding: 0 !important;
-        margin-bottom: 20px !important;
+        padding: 14px !important;
+        margin-bottom: 16px !important;
         backdrop-filter: none !important;
     }
 
     #disease-name {
         color: #000 !important;
-        font-size: 24pt !important;
+        font-size: 22pt !important;
         -webkit-text-fill-color: #000 !important;
     }
 
-    .tab-panel { display: block !important; color: #111 !important; }
+    .tab-panel { display: block !important; color: #111 !important; margin-bottom: 16px !important; padding-top: 8px !important; border-top: 1px solid #e5e7eb !important; }
+    .diag-step-card, .telemetry-pill, .dosage-calculator-card, .dosage-result {
+        background: #f8fafc !important;
+        color: #111 !important;
+        border-color: #cbd5e1 !important;
+    }
 
-    .heatmap-comparison { max-width: 250px !important; }
+    .heatmap-comparison { max-width: 280px !important; }
     .blend-image.base { position: relative !important; display: block !important; width: 100% !important; height: auto !important; }
-    .blend-image.overlay { position: relative !important; display: block !important; width: 100% !important; height: auto !important; mix-blend-mode: normal !important; opacity: 0.8 !important; }
+    .blend-image.overlay { position: relative !important; display: block !important; width: 100% !important; height: auto !important; mix-blend-mode: normal !important; opacity: 0.85 !important; }
 
     .viewer-container { flex-direction: row !important; page-break-inside: avoid; }
     .top3-list { display: grid !important; grid-template-columns: 1fr 1fr 1fr !important; gap: 10px !important; }
@@ -3306,3 +3313,376 @@ html, body {
 
 
 
+
+/* ============================================================
+   36. CUSTOM LANGUAGE INPUT, EXPORT SUITE & INTERACTIVE LAB UX
+   ============================================================ */
+.header-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.custom-lang-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.custom-lang-box input {
+    background: rgba(12, 20, 30, 0.95);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: var(--text-main);
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font);
+    font-size: 12.5px;
+    width: 175px;
+    outline: none;
+}
+
+/* Export Suite */
+.export-suite {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.export-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--primary-light);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.export-wa-btn {
+    background: linear-gradient(135deg, #25D366 0%, #128C7E 100%) !important;
+    color: #fff !important;
+    border-color: transparent !important;
+}
+
+.export-secondary-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.export-chip-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(52, 211, 153, 0.22);
+    background: rgba(15, 23, 42, 0.7);
+    color: var(--text-sub);
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.export-chip-btn:hover {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: var(--primary);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+/* Recent Scans History */
+.scan-history-card {
+    margin-top: 16px;
+    padding: 16px 20px;
+}
+
+.scan-history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.scan-history-header h4 {
+    font-size: 13px;
+    color: var(--primary-light);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.scan-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.history-pill {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--text-sub);
+    font-family: var(--font);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.history-pill:hover {
+    background: rgba(16, 185, 129, 0.12);
+    border-color: rgba(16, 185, 129, 0.4);
+    color: #fff;
+}
+
+.history-pill .hist-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(16, 185, 129, 0.16);
+    color: #34d399;
+    white-space: nowrap;
+}
+
+.history-pill .hist-tag.ood {
+    background: rgba(245, 158, 11, 0.18);
+    color: #fbbf24;
+}
+
+/* Interactive Split-Curtain & Pathology Loupe */
+.split-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 3px;
+    background: #34d399;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.9);
+    z-index: 16;
+    cursor: ew-resize;
+    transform: translateX(-50%);
+}
+
+.split-knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #10b981, #059669);
+    border: 2px solid #fff;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+
+.pathology-loupe {
+    position: absolute;
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    border: 2px solid #34d399;
+    box-shadow: 0 0 0 3px rgba(6, 11, 15, 0.75), 0 10px 28px rgba(0, 0, 0, 0.65);
+    pointer-events: none;
+    z-index: 18;
+    background-repeat: no-repeat;
+    transform: translate(-50%, -50%);
+}
+
+/* Pathogen & Severity Telemetry Strip */
+.pathology-telemetry {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.telemetry-pill {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(52, 211, 153, 0.18);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.tel-label {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.telemetry-pill strong {
+    font-size: 12.5px;
+    color: var(--text-main);
+    line-height: 1.3;
+}
+
+.sev-badge.sev-healthy { color: #34d399; }
+.sev-badge.sev-moderate { color: #fbbf24; }
+.sev-badge.sev-high { color: #fb923c; }
+.sev-badge.sev-critical { color: #f87171; }
+
+/* Interactive 6-Step Diagnostic Procedure Checklist */
+.checklist-progress-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+    background: rgba(16, 185, 129, 0.06);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+}
+
+.checklist-progress-bar span {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary-light);
+}
+
+.checklist-track {
+    width: 100%;
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+}
+
+.checklist-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #10b981, #34d399);
+    transition: width 0.3s var(--ease-out-expo);
+}
+
+.diagnostic-steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.diag-step-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: rgba(15, 23, 42, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.diag-step-card:hover {
+    border-color: rgba(16, 185, 129, 0.42);
+    background: rgba(16, 185, 129, 0.07);
+}
+
+.diag-step-card.completed {
+    border-color: rgba(16, 185, 129, 0.5);
+    background: rgba(16, 185, 129, 0.11);
+}
+
+.diag-step-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 2px solid rgba(52, 211, 153, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: transparent;
+    font-size: 12px;
+    transition: var(--transition-fast);
+}
+
+.diag-step-card.completed .diag-step-check {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+.diag-step-body {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--text-sub);
+}
+
+/* Recovery Roadmap */
+.recovery-roadmap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    gap: 6px;
+}
+
+.roadmap-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 2px;
+    min-width: 68px;
+}
+
+.roadmap-node span {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--primary-light);
+    background: rgba(16, 185, 129, 0.14);
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+}
+
+.roadmap-node strong {
+    font-size: 11.5px;
+    color: var(--text-sub);
+}
+
+.roadmap-line {
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.5), rgba(52, 211, 153, 0.18));
+}
+
+@media (max-width: 768px) {
+    .pathology-telemetry {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .export-secondary-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .recovery-roadmap {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .roadmap-line { display: none; }
+}

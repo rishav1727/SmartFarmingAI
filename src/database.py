@@ -14,7 +14,8 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 # ── Connection string ─────────────────────────────────────────────────────────
 # Production  → set DATABASE_URL env var (PostgreSQL from Supabase / Render / Railway)
 # Local dev   → falls back to SQLite file in project root
-DATABASE_URL = os.environ.get("DATABASE_URL", "sqlite:///./smartfarming.db")
+SQLITE_FALLBACK_URL = "sqlite:///./smartfarming.db"
+DATABASE_URL = os.environ.get("DATABASE_URL", SQLITE_FALLBACK_URL)
 
 # Render / Railway give postgres:// or postgresql:// — SQLAlchemy 2.0 defaults to psycopg (v3).
 # Explicitly use postgresql+psycopg2:// to use psycopg2-binary reliably.
@@ -23,14 +24,27 @@ if DATABASE_URL.startswith("postgres://"):
 elif DATABASE_URL.startswith("postgresql://") and not DATABASE_URL.startswith("postgresql+"):
     DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg2://", 1)
 
-if "neon.tech" in DATABASE_URL or "postgresql" in DATABASE_URL:
+def _build_engine(url: str):
+    if "sqlite" in url:
+        return create_engine(url, connect_args={"check_same_thread": False})
+    return create_engine(url, connect_args={"connect_timeout": 3}, pool_pre_ping=True)
+
+engine = _build_engine(DATABASE_URL)
+
+# Verify remote PostgreSQL is actually reachable; otherwise transparently fall back to local SQLite
+if "sqlite" not in DATABASE_URL:
     db_host = DATABASE_URL.split("@")[-1].split("/")[0] if "@" in DATABASE_URL else "PostgreSQL"
-    print(f"[Database] Active backend: Neon Cloud PostgreSQL ({db_host})")
+    try:
+        with engine.connect() as conn:
+            conn.exec_driver_sql("SELECT 1")
+        print(f"[Database] Active backend: Neon Cloud PostgreSQL ({db_host})")
+    except Exception as e:
+        print(f"[Database] PostgreSQL ({db_host}) unreachable ({e}). Falling back to Local SQLite.")
+        DATABASE_URL = SQLITE_FALLBACK_URL
+        engine = _build_engine(DATABASE_URL)
 else:
     print("[Database] Active backend: Local SQLite")
 
-_connect_args = {"check_same_thread": False} if "sqlite" in DATABASE_URL else {}
-engine = create_engine(DATABASE_URL, connect_args=_connect_args)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 

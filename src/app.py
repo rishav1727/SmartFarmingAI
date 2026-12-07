@@ -189,6 +189,18 @@ async def get_advice(req: AdviceRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to generate advice: {e}")
 
+class TranslateUIRequest(BaseModel):
+    texts: dict
+    language: str
+
+@app.post("/api/translate-ui")
+async def translate_ui(req: TranslateUIRequest):
+    try:
+        translated = get_advisor().translate_ui_bundle(req.texts, req.language)
+        return {"texts": translated, "language": req.language}
+    except Exception:
+        return {"texts": req.texts, "language": req.language}
+
 @app.post("/api/chat")
 async def chat(req: ChatRequest):
     try:
@@ -256,18 +268,28 @@ async def whatsapp_webhook(
                 }
                 
                 # Format response
-                msg = (
-                    f"*Crop Diagnosis Report*\n"
-                    f"====================\n"
-                    f"*Detected:* {disease.replace('___', ': ').replace('_', ' ')}\n"
-                    f"*Confidence:* {confidence:.1f}%\n\n"
-                    f"*Overview:* {advice.get('overview', '')[:200]}...\n\n"
-                    f"*Chemical:* {advice.get('chemical', '')[:200]}...\n\n"
-                    f"*Biological:* {advice.get('biological', '')[:200]}...\n\n"
-                    f"View Explainable Heatmap overlay:\n"
-                    f"http://your-server-ip/uploads/heatmap_{filename}\n\n"
-                    f"Reply to ask follow-up questions!"
-                )
+                if result.get("is_ood"):
+                    msg = (
+                        f"*Non-Plant Image Detected*\n"
+                        f"====================\n"
+                        f"*Detected:* {disease}\n\n"
+                        f"{advice.get('overview', '')}\n\n"
+                        f"*Guidance:* {advice.get('preventative', 'Please send a clear close-up photo of a crop leaf.')}"
+                    )
+                else:
+                    msg = (
+                        f"*Crop Diagnosis Report*\n"
+                        f"====================\n"
+                        f"*Detected:* {disease.replace('___', ': ').replace('_', ' ')}\n"
+                        f"*Confidence:* {confidence:.1f}%\n\n"
+                        f"*Overview:* {advice.get('overview', '')[:300]}\n\n"
+                        f"*Diagnostic Steps:* {advice.get('diagnostic_procedure', '')[:300]}\n\n"
+                        f"*Chemical:* {advice.get('chemical', '')[:250]}\n\n"
+                        f"*Biological:* {advice.get('biological', '')[:250]}\n\n"
+                        f"View Explainable Heatmap overlay:\n"
+                        f"/uploads/heatmap_{filename}\n\n"
+                        f"Reply to ask follow-up questions!"
+                    )
                 
                 xml_response = f"""<?xml version="1.0" encoding="UTF-8"?>
                 <Response>

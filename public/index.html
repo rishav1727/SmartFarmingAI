@@ -45,31 +45,55 @@
                 <i class="fa-solid fa-cloud-arrow-up"></i> Contribute Data
             </button>
             <div class="language-selector">
-                <label for="lang-select"><i class="fa-solid fa-globe"></i> Language: </label>
+                <label for="lang-select"><i class="fa-solid fa-globe"></i> <span data-i18n="langLabel">Language:</span></label>
                 <select id="lang-select">
-                    <option value="English">English</option>
-                    <option value="Hindi">Hindi - हिन्दी</option>
-                    <option value="Bengali">Bengali - বাংলা</option>
-                    <option value="Telugu">Telugu - తెలుగు</option>
-                    <option value="Marathi">Marathi - मराठी</option>
-                    <option value="Tamil">Tamil - தமிழ்</option>
-                    <option value="Gujarati">Gujarati - ગુજરાતી</option>
-                    <option value="Urdu">Urdu - اردو</option>
-                    <option value="Kannada">Kannada - ಕನ್ನಡ</option>
-                    <option value="Odia">Odia - ଓଡ଼ିଆ</option>
-                    <option value="Malayalam">Malayalam - മലയാളം</option>
-                    <option value="Punjabi">Punjabi - ਪੰਜਾਬੀ</option>
-                    <option value="Assamese">Assamese - অসমীয়া</option>
-                    <option value="Maithili">Maithili - मैथिली</option>
-                    <option value="Santali">Santali - ᱥᱟᱱᱛᱟᱲᱤ</option>
-                    <option value="Kashmiri">Kashmiri - कश्मीरी</option>
-                    <option value="Nepali">Nepali - नेपाली</option>
-                    <option value="Konkani">Konkani - കൊങ്കണി</option>
-                    <option value="Manipuri">Manipuri - ꯃꯏꯇꯩꯂꯣꯟ</option>
-                    <option value="Dogri">Dogri - डोगरी</option>
-                    <option value="Bodo">Bodo - बोडो</option>
-                    <option value="Sanskrit">Sanskrit - संस्कृतम्</option>
+                    <optgroup label="Global Languages">
+                        <option value="English">English</option>
+                        <option value="Spanish">Spanish - Español</option>
+                        <option value="French">French - Français</option>
+                        <option value="German">German - Deutsch</option>
+                        <option value="Portuguese">Portuguese - Português</option>
+                        <option value="Arabic">Arabic - العربية</option>
+                        <option value="Chinese">Chinese - 中文</option>
+                        <option value="Japanese">Japanese - 日本語</option>
+                        <option value="Korean">Korean - 한국어</option>
+                        <option value="Indonesian">Indonesian - Bahasa</option>
+                        <option value="Swahili">Swahili - Kiswahili</option>
+                        <option value="Russian">Russian - Русский</option>
+                        <option value="Turkish">Turkish - Türkçe</option>
+                        <option value="Vietnamese">Vietnamese - Tiếng Việt</option>
+                        <option value="Thai">Thai - ไทย</option>
+                        <option value="Italian">Italian - Italiano</option>
+                    </optgroup>
+                    <optgroup label="Indian Languages (22 Official)">
+                        <option value="Hindi">Hindi - हिन्दी</option>
+                        <option value="Bengali">Bengali - বাংলা</option>
+                        <option value="Telugu">Telugu - తెలుగు</option>
+                        <option value="Marathi">Marathi - मराठी</option>
+                        <option value="Tamil">Tamil - தமிழ்</option>
+                        <option value="Gujarati">Gujarati - ગુજરાતી</option>
+                        <option value="Urdu">Urdu - اردو</option>
+                        <option value="Kannada">Kannada - ಕನ್ನಡ</option>
+                        <option value="Odia">Odia - ଓଡ଼ିଆ</option>
+                        <option value="Malayalam">Malayalam - മലയാളം</option>
+                        <option value="Punjabi">Punjabi - ਪੰਜਾਬੀ</option>
+                        <option value="Assamese">Assamese - অসমীয়া</option>
+                        <option value="Maithili">Maithili - मैथिली</option>
+                        <option value="Santali">Santali - ᱥᱟᱱᱛᱟᱲᱤ</option>
+                        <option value="Kashmiri">Kashmiri - कश्मीरी</option>
+                        <option value="Nepali">Nepali - नेपाली</option>
+                        <option value="Konkani">Konkani - कोंकणी</option>
+                        <option value="Manipuri">Manipuri - ꯃꯏꯇꯩꯂꯣꯟ</option>
+                        <option value="Dogri">Dogri - डोगरी</option>
+                        <option value="Bodo">Bodo - बोडो</option>
+                        <option value="Sanskrit">Sanskrit - संस्कृतम्</option>
+                    </optgroup>
+                    <option value="__custom__">🌐 Other / Custom Language...</option>
                 </select>
+                <div id="custom-lang-box" class="custom-lang-box hidden">
+                    <input type="text" id="custom-lang-input" placeholder="Type any language (e.g. Dutch, Bhojpuri)...">
+                    <button type="button" id="custom-lang-apply" class="secondary-btn" style="padding: 6px 10px;">Apply</button>
+                </div>
             </div>
         </div>
     </header>
@@ -79,9 +103,9 @@
         <div class="hero-3d-canvas-wrap">
             <canvas id="three-plant-canvas"></canvas>
             <div class="hero-3d-overlay">
-                <div class="badge-3d-live">
+                <div class="badge-3d-live" id="hero-3d-status-badge">
                     <span class="live-pulse"></span>
-                    <i class="fa-solid fa-cube"></i> Interactive 3D Digital Twin • Drag to Rotate & Inspect
+                    <i class="fa-solid fa-cube"></i> <span id="hero-3d-status-text">Interactive 3D Digital Twin • Drag to Rotate &amp; Inspect</span>
                 </div>
                 <div class="hero-3d-modes">
                     <button id="mode-organic-btn" class="mode-pill active" type="button"><i class="fa-solid fa-leaf"></i> Organic Leaf</button>
@@ -204,8 +228,8 @@
         <div class="stat-item">
             <div class="stat-icon"><i class="fa-solid fa-globe"></i></div>
             <div class="stat-text">
-                <strong>22</strong>
-                <span>Indian Languages</span>
+                <strong>35+</strong>
+                <span>Any Language Supported</span>
             </div>
         </div>
     </div>
@@ -236,7 +260,7 @@
                         <span data-i18n="cameraBtnSub">Launches real-time camera scanner stream</span>
                     </button>
                     
-                    <button type="button" id="browse-gallery-btn" class="plantix-gallery-btn">
+                    <button type="button" id="browse-gallery-btn" class="plantix-gallery-btn" data-i18n="galleryBtnText">
                         <i class="fa-solid fa-images"></i> Choose Photo from Gallery / Device
                     </button>
                 </div>
@@ -245,8 +269,8 @@
                 <div id="drop-zone" class="drop-zone" style="margin-top: 16px;">
                     <div id="drop-zone-prompt" class="drop-zone-prompt">
                         <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
-                        <p data-i18n="dropZoneText"><strong>Drag & Drop your leaf image here</strong> or <span>click to browse files</span></p>
-                        <span class="file-limits">Supports JPG, PNG, WEBP files (Max 10MB)</span>
+                        <p data-i18n="dropInstructions"><strong>Drag &amp; Drop your leaf image here</strong> or <span>click to browse files</span></p>
+                        <span class="file-limits" data-i18n="dropFormats">Supports JPG, PNG, WEBP files (Max 10MB)</span>
                     </div>
                     <div id="preview-container" class="preview-container hidden">
                         <img id="image-preview" src="" alt="Selected leaf preview">
@@ -277,33 +301,33 @@
                     </div>
                 </div>
 
-                <button id="analyze-btn" class="primary-btn disabled" disabled style="margin-top: 16px; width: 100%;">
+                <button id="analyze-btn" class="primary-btn disabled" disabled style="margin-top: 16px; width: 100%;" data-i18n="analyzeBtn">
                     <i class="fa-solid fa-wand-magic-sparkles"></i> Run AI Health Diagnostic
                 </button>
             </div>
 
             <!-- Diagnosis Card -->
             <div id="diagnosis-card" class="card glass-card diagnosis-card hidden">
-                <h2><i class="fa-solid fa-stethoscope"></i> AI Diagnosis</h2>
+                <h2 data-i18n="diagTitle"><i class="fa-solid fa-stethoscope"></i> AI Diagnosis</h2>
                 <div class="divider"></div>
                 
                 <div id="safety-warning" class="safety-warning hidden">
                     <i class="fa-solid fa-triangle-exclamation"></i>
                     <div>
-                        <span class="warning-title">Non-Plant / Anomaly Detected</span>
-                        <p id="safety-desc">This image does not resemble standard agricultural crops.</p>
+                        <span class="warning-title" data-i18n="oodTitle">Non-Plant / Anomaly Detected</span>
+                        <p id="safety-desc" data-i18n="oodDesc">This image does not resemble standard agricultural crops.</p>
                     </div>
                 </div>
 
                 <div class="result-details">
                     <div class="main-diagnosis">
-                        <span class="detail-label">Detected Status:</span>
+                        <span class="detail-label" data-i18n="detectedStatusLabel">Detected Status:</span>
                         <h3 id="disease-name">Detecting...</h3>
                     </div>
                     
                     <div class="confidence-wrapper">
                         <div class="confidence-header">
-                            <span class="detail-label">Confidence:</span>
+                            <span class="detail-label" data-i18n="confLabel">Confidence:</span>
                             <span id="confidence-percentage">0%</span>
                         </div>
                         <div class="progress-bar">
@@ -324,7 +348,7 @@
                 </div>
 
                 <div class="top3-wrapper">
-                    <h4>Top Match Candidates:</h4>
+                    <h4 data-i18n="topCandidatesLabel">Top Match Candidates:</h4>
                     <ul id="top3-list" class="top3-list">
                         <!-- Filled by JS -->
                     </ul>
@@ -335,7 +359,7 @@
                     <div class="weather-info">
                         <i class="fa-solid fa-cloud-sun weather-icon"></i>
                         <div>
-                            <span class="weather-title">Spray Advisory Weather Check</span>
+                            <span class="weather-title" data-i18n="sprayCheckTitle">Spray Advisory Weather Check</span>
                             <p class="weather-desc">Temp: 28°C | Humidity: 62% | Wind: 8 km/h</p>
                         </div>
                     </div>
@@ -343,14 +367,40 @@
                 </div>
                 
                 <div class="divider"></div>
-                <div class="action-buttons-row" style="display: flex; gap: 10px;">
-                    <button id="whatsapp-share-btn" class="secondary-btn" style="flex: 1; justify-content: center; background: #25D366; color: white;" data-i18n="whatsappBtn">
-                        <i class="fa-brands fa-whatsapp"></i> Share Report
-                    </button>
-                    <button id="print-btn" class="secondary-btn print-btn" style="flex: 1; justify-content: center;" data-i18n="printBtn">
-                        <i class="fa-solid fa-file-pdf"></i> Export PDF Report
-                    </button>
+                <div class="export-suite">
+                    <span class="export-label" data-i18n="exportLabel"><i class="fa-solid fa-file-export"></i> Export &amp; Share Outcome:</span>
+                    <div class="action-buttons-row">
+                        <button id="whatsapp-share-btn" class="secondary-btn export-wa-btn" type="button" data-i18n="whatsappBtn">
+                            <i class="fa-brands fa-whatsapp"></i> Share Report
+                        </button>
+                        <button id="print-btn" class="secondary-btn print-btn" type="button" data-i18n="printBtn">
+                            <i class="fa-solid fa-file-pdf"></i> Export PDF Report
+                        </button>
+                    </div>
+                    <div class="export-secondary-row">
+                        <button id="export-html-btn" class="export-chip-btn" type="button" title="Download standalone interactive HTML report">
+                            <i class="fa-solid fa-file-code"></i> HTML Report
+                        </button>
+                        <button id="export-txt-btn" class="export-chip-btn" type="button" title="Download plain-text diagnostic summary">
+                            <i class="fa-solid fa-file-lines"></i> TXT Summary
+                        </button>
+                        <button id="export-json-btn" class="export-chip-btn" type="button" title="Download structured JSON outcome">
+                            <i class="fa-solid fa-brackets-curly"></i> JSON Data
+                        </button>
+                        <button id="copy-report-btn" class="export-chip-btn" type="button" title="Copy outcome to clipboard">
+                            <i class="fa-solid fa-copy"></i> Copy
+                        </button>
+                    </div>
                 </div>
+            </div>
+
+            <!-- Recent Diagnostic History Strip -->
+            <div id="scan-history-card" class="card glass-card scan-history-card hidden">
+                <div class="scan-history-header">
+                    <h4><i class="fa-solid fa-clock-rotate-left"></i> Recent Leaf Scans</h4>
+                    <button id="clear-history-btn" class="export-chip-btn" type="button"><i class="fa-solid fa-trash"></i> Clear</button>
+                </div>
+                <div id="scan-history-list" class="scan-history-list"></div>
             </div>
         </section>
 
@@ -359,10 +409,10 @@
             <!-- Heatmap / Explainable AI Card -->
             <div id="explain-card" class="card glass-card explain-card hidden">
                 <div class="explain-header">
-                    <h2><i class="fa-solid fa-brain"></i> Explainable AI — Grad-CAM Heatmap</h2>
+                    <h2 data-i18n="heatmapTitle"><i class="fa-solid fa-brain"></i> Explainable AI — Grad-CAM Heatmap</h2>
                     <span class="badge heatmap-badge"><i class="fa-solid fa-circle-dot pulse-dot"></i> Live Analysis</span>
                 </div>
-                <p class="subtitle">Watch the AI scan the leaf and highlight infected regions using Vision Transformer attention maps.</p>
+                <p class="subtitle" data-i18n="heatmapSub">Watch the AI scan the leaf, drag the Split Curtain, or use the Pathology Loupe to inspect lesions.</p>
 
                 <!-- Heatmap Viewer -->
                 <div class="viewer-container">
@@ -371,6 +421,14 @@
                         <img id="base-image" class="blend-image base" src="" alt="Base crop leaf">
                         <!-- Grad-CAM overlay -->
                         <img id="heatmap-image" class="blend-image overlay" src="" alt="Grad-CAM overlay" style="opacity: 0.5;">
+
+                        <!-- Split curtain handle (visible in Split mode) -->
+                        <div id="split-divider" class="split-divider hidden">
+                            <div class="split-knob"><i class="fa-solid fa-arrows-left-right"></i></div>
+                        </div>
+
+                        <!-- Optical Pathology Loupe (visible in Loupe mode) -->
+                        <div id="pathology-loupe" class="pathology-loupe hidden"></div>
 
                         <!-- AI Scan beam (animates on reveal) -->
                         <div class="ai-scan-beam" id="ai-scan-beam"></div>
@@ -385,22 +443,28 @@
                         <div id="hotspot-markers" class="hotspot-markers"></div>
                     </div>
 
-                    <!-- Auto-pulse toggle row -->
+                    <!-- Auto-pulse & Interactive Inspector Modes -->
                     <div class="heatmap-controls-row">
-                        <button class="heatmap-ctrl-btn active" id="heatmap-auto-btn">
+                        <button class="heatmap-ctrl-btn active" id="heatmap-auto-btn" type="button">
                             <i class="fa-solid fa-play"></i> Auto Pulse
                         </button>
-                        <button class="heatmap-ctrl-btn" id="heatmap-freeze-btn">
+                        <button class="heatmap-ctrl-btn" id="heatmap-freeze-btn" type="button">
                             <i class="fa-solid fa-pause"></i> Freeze
                         </button>
-                        <button class="heatmap-ctrl-btn" id="heatmap-rescan-btn">
+                        <button class="heatmap-ctrl-btn" id="heatmap-split-btn" type="button" title="Drag vertical curtain to compare raw leaf vs heatmap">
+                            <i class="fa-solid fa-table-columns"></i> Split Swipe
+                        </button>
+                        <button class="heatmap-ctrl-btn" id="heatmap-loupe-btn" type="button" title="Hover or touch leaf for 2.2x optical zoom inspection">
+                            <i class="fa-solid fa-magnifying-glass-plus"></i> 2.2x Loupe
+                        </button>
+                        <button class="heatmap-ctrl-btn" id="heatmap-rescan-btn" type="button">
                             <i class="fa-solid fa-rotate"></i> Re-Scan
                         </button>
                     </div>
 
                     <!-- Slider -->
                     <div class="slider-control">
-                        <span><i class="fa-regular fa-image"></i> Leaf</span>
+                        <span data-i18n="opacityLabel"><i class="fa-regular fa-image"></i> Leaf</span>
                         <input type="range" id="opacity-slider" min="0" max="100" value="50" class="styled-slider">
                         <span>Heatmap <i class="fa-solid fa-fire"></i></span>
                     </div>
@@ -426,25 +490,65 @@
 
             <!-- Treatment Recommendation (Cure) Card -->
             <div id="treatment-card" class="card glass-card treatment-card hidden">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <h2><i class="fa-solid fa-kit-medical"></i> Treatment & Cure Protocol</h2>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <h2 data-i18n="treatmentTitle"><i class="fa-solid fa-kit-medical"></i> Diagnostic Procedure &amp; Cure Protocol</h2>
                     <button id="read-voice-btn" class="secondary-btn" type="button" title="Read advice out loud (Voice Assistant)" style="background: rgba(16, 185, 129, 0.15); color: #10b981;" data-i18n="voiceBtn">
                         <i class="fa-solid fa-volume-high"></i> Read Out Loud
                     </button>
                 </div>
+
+                <!-- Pathogen & Severity Telemetry Strip -->
+                <div id="pathology-telemetry" class="pathology-telemetry">
+                    <div class="telemetry-pill">
+                        <span class="tel-label">Pathogen</span>
+                        <strong id="tel-pathogen">-</strong>
+                    </div>
+                    <div class="telemetry-pill">
+                        <span class="tel-label">Category</span>
+                        <strong id="tel-type">-</strong>
+                    </div>
+                    <div class="telemetry-pill">
+                        <span class="tel-label">Severity</span>
+                        <strong id="tel-severity" class="sev-badge">-</strong>
+                    </div>
+                    <div class="telemetry-pill">
+                        <span class="tel-label">Recovery Window</span>
+                        <strong id="tel-timeline">-</strong>
+                    </div>
+                </div>
+
                 <div class="divider"></div>
 
                 <!-- Treatment Tabs -->
                 <div class="tabs-header">
-                    <button class="tab-btn active" data-tab="tab-overview">Overview</button>
-                    <button class="tab-btn" data-tab="tab-chemical">Chemical Control</button>
-                    <button class="tab-btn" data-tab="tab-biological">Biological / Organic</button>
-                    <button class="tab-btn" data-tab="tab-preventative">Prevention & Culture</button>
+                    <button class="tab-btn active" data-tab="tab-diagnostic" data-i18n="tabDiagnostic"><i class="fa-solid fa-list-check"></i> Diagnostic Procedure</button>
+                    <button class="tab-btn" data-tab="tab-overview" data-i18n="tabOverview"><i class="fa-solid fa-file-medical"></i> Overview</button>
+                    <button class="tab-btn" data-tab="tab-chemical" data-i18n="tabChemical"><i class="fa-solid fa-vial-circle-check"></i> Chemical Control</button>
+                    <button class="tab-btn" data-tab="tab-biological" data-i18n="tabBiological"><i class="fa-solid fa-seedling"></i> Biological / Organic</button>
+                    <button class="tab-btn" data-tab="tab-preventative" data-i18n="tabPreventative"><i class="fa-solid fa-shield-halved"></i> Prevention &amp; Culture</button>
                 </div>
 
                 <div class="tabs-content">
-                    <div id="tab-overview" class="tab-panel active">
-                        <p id="treatment-overview">No diagnosis analyzed yet.</p>
+                    <div id="tab-diagnostic" class="tab-panel active">
+                        <div class="checklist-progress-bar">
+                            <span id="checklist-progress-text">0 / 6 Diagnostic &amp; Recovery Steps Completed</span>
+                            <div class="checklist-track"><div id="checklist-fill" class="checklist-fill"></div></div>
+                        </div>
+                        <div id="diagnostic-steps-list" class="diagnostic-steps-list">
+                            <p id="treatment-diagnostic" class="pre-wrap">Run a diagnosis to generate step-by-step pathology procedure.</p>
+                        </div>
+                        <div class="recovery-roadmap">
+                            <div class="roadmap-node active"><span>Day 0</span><strong>AI Scan</strong></div>
+                            <div class="roadmap-line"></div>
+                            <div class="roadmap-node"><span>Day 1</span><strong>Sanitize &amp; Treat</strong></div>
+                            <div class="roadmap-line"></div>
+                            <div class="roadmap-node"><span>Day 7</span><strong>Re-Scan Check</strong></div>
+                            <div class="roadmap-line"></div>
+                            <div class="roadmap-node"><span>Day 14</span><strong>Canopy Recovery</strong></div>
+                        </div>
+                    </div>
+                    <div id="tab-overview" class="tab-panel">
+                        <p id="treatment-overview" class="pre-wrap">No diagnosis analyzed yet.</p>
                     </div>
                     <div id="tab-chemical" class="tab-panel">
                         <p id="treatment-chemical" class="pre-wrap">No chemical remedies generated.</p>
@@ -461,25 +565,26 @@
                 <div class="dosage-calculator-card">
                     <div class="dosage-header">
                         <i class="fa-solid fa-calculator"></i>
-                        <span>Field Spray Dosage Calculator</span>
+                        <span data-i18n="dosageTitle">Field Spray Dosage Calculator</span>
                     </div>
                     <div class="dosage-body">
-                        <label>Select Field Area:</label>
+                        <label for="field-area-select" data-i18n="fieldAreaLabel">Select Field Area:</label>
                         <select id="field-area-select">
-                            <option value="1">1 Acre (0.4 Hectare)</option>
+                            <option value="0.5">0.5 Acre (0.2 Hectare / ~2 Bigha)</option>
+                            <option value="1" selected>1 Acre (0.4 Hectare)</option>
                             <option value="2">2 Acres (0.8 Hectare)</option>
                             <option value="5">5 Acres (2.0 Hectares)</option>
-                            <option value="0.5">0.5 Acre (2 Bigha)</option>
+                            <option value="10">10 Acres (4.0 Hectares)</option>
                         </select>
                         <div id="dosage-result" class="dosage-result">
-                            <i class="fa-solid fa-flask"></i> Estimated Mixture: <strong>200 Grams Copper Fungicide in 200 Liters Water</strong>
+                            <i class="fa-solid fa-flask"></i> Run a diagnosis to calculate exact pathogen-matched field dosage.
                         </div>
                     </div>
                 </div>
 
                 <div class="advisor-footer">
                     <i class="fa-solid fa-circle-info"></i>
-                    <p id="advisor-disclaimer">Recommendations are generated using the indexed agricultural database and LLM guidance. Verify dosage locally before application.</p>
+                    <p id="advisor-disclaimer" data-i18n="disclaimer">Recommendations are generated using the indexed agricultural database and LLM guidance. Verify dosage locally before application.</p>
                 </div>
             </div>
             
@@ -573,8 +678,8 @@
                 <div class="chat-title-wrapper">
                     <i class="fa-solid fa-user-doctor"></i>
                     <div>
-                        <h4>AI Field Expert</h4>
-                        <p>Ask follow-up questions about this diagnosis</p>
+                        <h4 data-i18n="chatTitle">AI Field Expert</h4>
+                        <p data-i18n="chatSub">Ask follow-up questions about this diagnosis</p>
                     </div>
                 </div>
                 <button id="clear-chat" title="Clear conversation"><i class="fa-solid fa-trash-can"></i></button>
@@ -587,7 +692,7 @@
             </div>
             
             <div class="chat-input-area">
-                <input type="text" id="chat-input" placeholder="Type your query here..." disabled>
+                <input type="text" id="chat-input" data-i18n="chatPlaceholder" placeholder="Type your query here..." disabled>
                 <button id="mic-btn" class="chat-send-btn" type="button" title="Voice input" disabled style="background: rgba(255,255,255,0.05); color: #64748b;"><i class="fa-solid fa-microphone"></i></button>
                 <button id="chat-send-btn" class="chat-send-btn" disabled><i class="fa-solid fa-paper-plane"></i></button>
             </div>
@@ -712,19 +817,19 @@
     <nav class="mobile-bottom-nav">
         <button id="nav-home" class="nav-item active" type="button">
             <i class="fa-solid fa-house"></i>
-            <span>Home</span>
+            <span data-i18n="navHome">Home</span>
         </button>
         <button id="nav-camera" class="nav-item" type="button">
             <i class="fa-solid fa-camera"></i>
-            <span>Camera</span>
+            <span data-i18n="navCamera">Camera</span>
         </button>
         <button id="nav-diagnosis" class="nav-item" type="button">
             <i class="fa-solid fa-stethoscope"></i>
-            <span>Diagnosis</span>
+            <span data-i18n="navDiagnosis">Diagnosis</span>
         </button>
         <button id="nav-whatsapp" class="nav-item" type="button">
             <i class="fa-brands fa-whatsapp" style="color: #25D366;"></i>
-            <span>WhatsApp</span>
+            <span data-i18n="navWhatsapp">WhatsApp</span>
         </button>
     </nav>
 
