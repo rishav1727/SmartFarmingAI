@@ -266,7 +266,14 @@ class SmartAdvisor:
         clean_disease_name = disease_name.replace("___", " - ").replace("_", " ")
 
         # Check for OOD / Safety Fallbacks
-        if "not a specialized plant" in clean_disease_name.lower() or "uncertain" in clean_disease_name.lower() or "unknown" in clean_disease_name.lower():
+        lower_name = clean_disease_name.lower()
+        if (
+            "non-plant" in lower_name
+            or "not a crop leaf" in lower_name
+            or "not a specialized plant" in lower_name
+            or "uncertain" in lower_name
+            or "unknown" in lower_name
+        ):
             is_hindi = language.lower() == "hindi"
             if is_hindi:
                 return {

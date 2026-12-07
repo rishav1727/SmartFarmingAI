@@ -177,18 +177,82 @@ class DiseasePredictor:
                 return self._predict_internal(image_path, save_heatmap=save_heatmap, target_crop=target_crop)
             raise e
 
-    def _has_plant_foliage(self, image):
-        """Lightweight offline check for natural green/yellow-green plant foliage pixels."""
+    def _has_plant_foliage(self, image, min_ratio=0.05):
+        """Offline check for natural green plant foliage pixels."""
         try:
             import numpy as np
             small = image.resize((128, 128))
             arr = np.asarray(small, dtype=np.float32)
             r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
-            foliage_mask = (g > r * 0.94) & (g > b * 1.06) & (g > 35.0) & ((g - b) > 8.0)
+            foliage_mask = (g > r * 1.02) & (g > b * 1.12) & (g > 40.0) & ((g - b) > 12.0)
             foliage_ratio = float(foliage_mask.mean())
-            return foliage_ratio >= 0.025
+            return foliage_ratio >= min_ratio
         except Exception:
             return False
+
+    def _screen_non_plant(self, image):
+        """
+        Screen an image using MobileNetV3-Small (ImageNet-1K, offline categories)
+        to reject non-plant photos (people, selfies, indoor objects, vehicles, pets, etc.)
+        even when green backgrounds or clothing are present.
+        Returns (is_non_plant: bool, detected_object: Optional[str]).
+        """
+        import torchvision.models as models
+
+        if not hasattr(self, "mobilenet_classifier") or self.mobilenet_classifier is None:
+            weights = models.MobileNet_V3_Small_Weights.IMAGENET1K_V1
+            self.mobilenet_weights = weights
+            self.mobilenet_classifier = models.mobilenet_v3_small(weights=weights).to(self.device)
+            self.mobilenet_classifier.eval()
+            self.imagenet_classes = list(weights.meta["categories"])
+            self.mobilenet_transform = weights.transforms()
+
+        input_tensor = self.mobilenet_transform(image).unsqueeze(0).to(self.device)
+        with torch.inference_mode():
+            mn_out = self.mobilenet_classifier(input_tensor)
+            mn_prob = torch.nn.functional.softmax(mn_out[0], dim=0)
+            mn_top_prob, mn_top_catids = torch.topk(mn_prob, 5)
+
+        leaf_plant_classes = {
+            "head cabbage", "broccoli", "cauliflower", "zucchini",
+            "spaghetti squash", "acorn squash", "butternut squash",
+            "cucumber", "artichoke", "cardoon", "bell pepper",
+            "fig", "custard apple", "granny smith",
+            "corn", "acorn", "buckeye", "ear", "earthstar",
+        }
+        leaf_insect_classes = {
+            "leaf beetle", "lacewing", "mantis", "grasshopper", "cricket",
+            "walking stick", "cabbage butterfly", "monarch", "admiral",
+            "lycaenid", "sulphur butterfly", "ringlet", "cicada",
+            "leafhopper", "dragonfly", "damselfly", "snail", "slug", "ladybug",
+        }
+
+        top5_pairs = []
+        for prob, cid in zip(mn_top_prob, mn_top_catids):
+            idx = int(cid.item())
+            lbl = self.imagenet_classes[idx].strip() if idx < len(self.imagenet_classes) else ""
+            top5_pairs.append((lbl.lower(), float(prob.item())))
+
+        detected_object = self.imagenet_classes[int(mn_top_catids[0].item())].strip()
+        top1_label, top1_prob = top5_pairs[0]
+
+        # Guard against human ear / non-green close-ups matching ImageNet "ear" (corn ear)
+        if top1_label == "ear" and not self._has_plant_foliage(image, min_ratio=0.05):
+            return True, detected_object
+
+        plant_prob_sum = sum(p for lbl, p in top5_pairs if lbl in leaf_plant_classes)
+        insect_prob_sum = sum(p for lbl, p in top5_pairs if lbl in leaf_insect_classes)
+
+        if top1_label in leaf_plant_classes:
+            return False, detected_object
+        if (
+            top1_label in leaf_insect_classes
+            and (plant_prob_sum + insect_prob_sum) >= 0.25
+            and self._has_plant_foliage(image, min_ratio=0.20)
+        ):
+            return False, detected_object
+
+        return True, detected_object
 
     def _predict_internal(self, image_path, save_heatmap=False, target_crop=None):
         if not os.path.exists(image_path):
@@ -331,66 +395,23 @@ class DiseasePredictor:
             # Dual-Layer Out-of-Distribution & Non-Plant Rejection System
             detected_object = None
             is_non_plant = False
+            screener_ok = False
             has_foliage = self._has_plant_foliage(image)
 
-            ENABLE_OOD = os.environ.get("ENABLE_OOD_FILTER", "0") == "1"
-            if ENABLE_OOD and not has_foliage:
+            ENABLE_OOD = os.environ.get("ENABLE_OOD_FILTER", "1") == "1"
+            if ENABLE_OOD:
                 try:
-                    import torchvision.models as models
-                    import urllib.request
-                    import torchvision.transforms.functional as TF
-
-                    if not hasattr(self, "mobilenet_classifier") or self.mobilenet_classifier is None:
-                        self.mobilenet_classifier = models.mobilenet_v3_small(weights=models.MobileNet_V3_Small_Weights.IMAGENET1K_V1).to(winning_tensor.device)
-                        self.mobilenet_classifier.eval()
-
-                    if not hasattr(self, "imagenet_classes") or not self.imagenet_classes:
-                        url = "https://raw.githubusercontent.com/pytorch/hub/master/imagenet_classes.txt"
-                        self.imagenet_classes = urllib.request.urlopen(url, timeout=4).read().decode("utf-8").split("\n")
-
-                    imagenet_tensor = TF.resize(winning_tensor, [224, 224])
-                    with torch.inference_mode():
-                        mn_out = self.mobilenet_classifier(imagenet_tensor)
-                        mn_prob = torch.nn.functional.softmax(mn_out[0], dim=0)
-                        mn_top_prob, mn_top_catids = torch.topk(mn_prob, 5)
-
-                    top5_labels = []
-                    for cid in mn_top_catids:
-                        lbl = self.imagenet_classes[cid].strip().lower() if cid < len(self.imagenet_classes) else ""
-                        top5_labels.append(lbl)
-
-                    detected_object = self.imagenet_classes[mn_top_catids[0]].strip()
-
-                    plant_safelist_keywords = [
-                        "cabbage", "broccoli", "cauliflower", "artichoke", "spinach", "lettuce",
-                        "cucumber", "zucchini", "pumpkin", "squash", "acorn", "butternut",
-                        "mushroom", "fig", "pineapple", "banana", "strawberry", "orange", "lemon",
-                        "lime", "apple", "grape", "cherry", "peach", "pear", "mango", "papaya",
-                        "corn", "maize", "wheat", "rice", "potato", "yam",
-                        "tomato", "pepper", "chili", "eggplant", "avocado", "coconut",
-                        "plant", "leaf", "flower", "blossom", "herb", "fern", "moss",
-                        "tree", "shrub", "vine", "grass", "seed", "root", "stem", "petal",
-                        "vegetable", "fruit", "crop", "foliage", "daisy", "tulip", "rose",
-                        "sunflower", "clover", "algae", "seaweed", "bamboo", "cactus", "succulent",
-                        "kale", "celery", "carrot", "radish", "beet", "turnip", "onion", "garlic",
-                        "soybean", "bean", "pea", "lentil", "chickpea", "rapeseed", "hay",
-                        "buckeye", "maple", "oak", "willow", "conifer", "garden", "meadow", "lawn"
-                    ]
-
-                    is_plant_confirmed = any(
-                        any(p in lbl for p in plant_safelist_keywords)
-                        for lbl in top5_labels
-                    )
-
-                    if not is_plant_confirmed:
-                        is_non_plant = True
-
+                    is_non_plant, detected_object = self._screen_non_plant(image)
+                    screener_ok = True
                 except Exception as e:
                     print("General object pre-screener error:", e)
 
-            # Only flag as non-plant/OOD when explicitly confirmed non-plant or extreme OOD energy
-            # Low softmax confidence on a leaf image must NEVER be mislabeled as Non-Plant.
-            is_ood = (not has_foliage) and (is_non_plant or winning_energy > 23.0)
+            if screener_ok:
+                is_ood = is_non_plant or (not has_foliage and winning_energy > 23.0)
+            elif ENABLE_OOD:
+                is_ood = (not has_foliage) or (winning_energy > 23.0)
+            else:
+                is_ood = (not has_foliage) and (winning_energy > 23.0)
 
             if is_ood:
                 if detected_object:
@@ -401,7 +422,7 @@ class DiseasePredictor:
 
             best_result = {
                 "disease": prediction_label,
-                "confidence": round(highest_conf, 2),
+                "confidence": 0.0 if is_ood else round(highest_conf, 2),
                 "view_used": winning_view,
                 "catid": int(best_top3_catids[0].item() if hasattr(best_top3_catids[0], "item") else best_top3_catids[0]),
                 "top3": best_top3,
@@ -411,7 +432,7 @@ class DiseasePredictor:
                 "detected_object": detected_object
             }
 
-        if save_heatmap:
+        if save_heatmap and best_result and not best_result.get("is_ood"):
             try:
                 from src.visualize import GradCAM, overlay_heatmap
                 
@@ -428,6 +449,8 @@ class DiseasePredictor:
             except Exception as cam_err:
                 print(f"[inference] Grad-CAM generation skipped or failed ({cam_err}).")
                 best_result["heatmap_path"] = None
+        elif best_result:
+            best_result["heatmap_path"] = None
             
         return best_result
 
